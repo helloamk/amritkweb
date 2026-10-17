@@ -448,6 +448,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const blogPostsData = [
 
             {
+                id: "democracy-generation-G",
+                title: "लोकतन्त्र: Gen Z को आँखाबाट संघर्ष, इतिहास र हाम्रो जिम्मेवारी",
+                url: "https://amritkhnl.wordpress.com/2026/10/17/%e0%a4%b2%e0%a5%8b%e0%a4%95%e0%a4%a4%e0%a4%a8%e0%a5%8d%e0%a4%a4%e0%a5%8d%e0%a4%b0-gen-z-%e0%a4%95%e0%a5%8b-%e0%a4%86%e0%a4%81%e0%a4%96%e0%a4%be%e0%a4%ac%e0%a4%be%e0%a4%9f-%e0%a4%b8%e0%a4%82%e0%a4%98/", // <- put your WordPress post URL here
+                previewImage: "https://amritkhnl.wordpress.com/wp-content/uploads/2026/10/democracy-genz.png",
+                category: "Politics",
+                date: "2026-08-07",
+                snippet: "आज हामी स्वतन्त्र रूपमा आफ्नो विचार व्यक्त गर्न सक्छौँ, सरकारलाई प्रश्न गर्न सक्छौँ, सामाजिक सञ्जालमा आफ्ना धारणा राख्न सक्छौँ, आफूलाई मन परेको राजनीतिक विचारको समर्थन गर्न सक्छौँ र निर्वाचनमार्फत आफ्ना प्रतिनिधि रोज्न सक्छौँ। हाम्रा लागि यी अधिकारहरू सामान्य जीवनका स्वाभाविक हिस्सा बनिसकेका छन्। तर नेपालको इतिहासलाई फर्केर हेर्दा एउटा गम्भीर सत्य उजागर हुन्छ। आज हामीले सामान्य ठानेका अधिकारहरू कुनै समय असामान्य साहसको विषय थिए। "
+            },
+
+            {
                 id: "software-for-chemical-engineer",
                 title: "Essential Software For Chemical Engineer",
                 url: "https://amritkhnl.wordpress.com/2026/10/01/essential-software-for-chemical-engineers/", // <- put your WordPress post URL here
