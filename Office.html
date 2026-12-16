@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office Installer Script (2019 + 2024)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #334155;
+      --success: #22c55e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-size: 1.05rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      color: #f1f5f9;
+    }
+
+    p, li {
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    ul {
+      padding-left: 22px;
+      margin-bottom: 16px;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .code-title {
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.copied {
+      background: var(--success);
+    }
+
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      color: #e2e8f0;
+    }
+
+    .note {
+      background: #1e3a5f;
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+
+    .warning {
+      background: #3f2a1e;
+      border-left: 4px solid #f59e0b;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 40px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Office Installer</h1>
+    <p class="subtitle">Clean installation of <strong>Word + Excel + PowerPoint</strong> using the official Office Deployment Tool</p>
+
+    <!-- OFFICE 2019 INSTALLER -->
+    <div class="card">
+      <h2>Office 2019 Installer</h2>
+      <p>Clean install of <strong>Word + Excel + PowerPoint</strong> only using the official Office Deployment Tool</p>
+
+      <h2>What this script does</h2>
+      <ul>
+        <li>Downloads the official Microsoft Office Deployment Tool</li>
+        <li>Installs <strong>Office Professional Plus 2019</strong> (Volume / LTSC)</li>
+        <li>Installs only <strong>Word, Excel, and PowerPoint</strong></li>
+        <li>Excludes Access, Outlook, Publisher, OneNote, Teams, OneDrive, etc.</li>
+        <li>Uses the correct channel: <code>PerpetualVL2019</code></li>
+      </ul>
+
+      <div class="code-header">
+        <span class="code-title">PowerShell Installation Script</span>
+        <button onclick="copyScript()" id="copyBtn">Copy Script</button>
+      </div>
+
+      <pre><code id="script"># Run this in PowerShell as Administrator
+
+# Create installation directory
+$Folder = "C:\OfficeInstall"
+New-Item -ItemType Directory -Path $Folder -Force | Out-Null
+
+# Download Office Deployment Tool
+$Url = "https://www.microsoft.com/en-us/download/details.aspx?id=49117"
+$Page = Invoke-WebRequest -Uri $Url
+$DownloadUrl = [regex]::Match(
+    $Page.Content,
+    'https://download\.microsoft\.com/download/[^"]+officedeploymenttool[^"]+\.exe'
+).Value
+
+if (-not $DownloadUrl) {
+    throw "Could not locate the official Office Deployment Tool download."
+}
+
+$Installer = "$Folder\ODT.exe"
+Invoke-WebRequest -Uri $DownloadUrl -OutFile $Installer
+
+# Extract Office Deployment Tool
+Start-Process -FilePath $Installer `
+    -ArgumentList "/quiet /extract:$Folder" -Wait
+
+# Configuration for Office Professional Plus 2019
+$XML = @'
+&lt;Configuration&gt;
+  &lt;Add OfficeClientEdition="64" Channel="PerpetualVL2019"&gt;
+    &lt;Product ID="ProPlus2019Volume"&gt;
+      &lt;Language ID="en-us"/&gt;
+      &lt;ExcludeApp ID="Access"/&gt;
+      &lt;ExcludeApp ID="Outlook"/&gt;
+      &lt;ExcludeApp ID="Publisher"/&gt;
+      &lt;ExcludeApp ID="OneNote"/&gt;
+      &lt;ExcludeApp ID="Teams"/&gt;
+      &lt;ExcludeApp ID="OneDrive"/&gt;
+      &lt;ExcludeApp ID="Lync"/&gt;
+      &lt;ExcludeApp ID="Groove"/&gt;
+    &lt;/Product&gt;
+  &lt;/Add&gt;
+  &lt;Display Level="Full" AcceptEULA="TRUE"/&gt;
+  &lt;RemoveMSI/&gt;
+&lt;/Configuration&gt;
+'@
+
+$XML | Set-Content "$Folder\configuration.xml" -Encoding UTF8
+
+# Start installation
+Set-Location $Folder
+Start-Process ".\setup.exe" -ArgumentList "/configure configuration.xml" -Wait</code></pre>
+
+      <div class="note">
+        <strong>How to use: </strong><br>
+        1. Open <strong>PowerShell as Administrator</strong><br>
+        2. Paste the entire script and press Enter<br>
+        3. Wait for the installation to finish<br>
+      </div>
+
+      <div class="note warning" style="margin-top: 12px;">
+        <strong>Important:</strong> This installs the <strong>Volume / LTSC</strong> version of Office 2019 (<code>ProPlus2019Volume</code>). 
+        Make sure your activation key matches this edition.
+      </div>
+    </div>
+
+    <!-- OFFICE 2024 INSTALLER -->
+    <div class="card">
+      <h2>Office LTSC Professional Plus 2024 Installer</h2>
+      <p>Clean installation of <strong>Word + Excel + PowerPoint</strong> using the official Office Deployment Tool.</p>
+
+      <div class="code-header">
+        <span class="code-title">PowerShell Installation Script</span>
+        <button onclick="copyOffice2024Script()" id="office2024CopyBtn">
+          Copy Script
+        </button>
+      </div>
+
+      <pre><code id="office2024Script"># Run Windows PowerShell as Administrator
+
+# Create installation directory
+$Folder = "C:\OfficeInstall"
+New-Item -ItemType Directory -Path $Folder -Force | Out-Null
+
+# Download Office Deployment Tool
+$Url = "https://www.microsoft.com/en-us/download/details.aspx?id=49117"
+$Page = Invoke-WebRequest -Uri $Url -UseBasicParsing
+
+$DownloadUrl = [regex]::Match(
+    $Page.Content,
+    'https://download\.microsoft\.com/download/[^"]+officedeploymenttool[^"]+\.exe'
+).Value
+
+if (-not $DownloadUrl) {
+    throw "Could not locate the official Office Deployment Tool download."
+}
+
+$Installer = "$Folder\ODT.exe"
+Invoke-WebRequest -Uri $DownloadUrl -OutFile $Installer -UseBasicParsing
+
+# Extract Office Deployment Tool
+Start-Process -FilePath $Installer `
+    -ArgumentList "/quiet /extract:$Folder" -Wait
+
+# Configuration for Office LTSC Professional Plus 2024
+$XML = @'
+&lt;Configuration&gt;
+  &lt;Add OfficeClientEdition="64" Channel="PerpetualVL2024"&gt;
+    &lt;Product ID="ProPlus2024Volume"&gt;
+      &lt;Language ID="en-us"/&gt;
+      &lt;ExcludeApp ID="Access"/&gt;
+      &lt;ExcludeApp ID="Outlook"/&gt;
+      &lt;ExcludeApp ID="Publisher"/&gt;
+      &lt;ExcludeApp ID="OneNote"/&gt;
+      &lt;ExcludeApp ID="Teams"/&gt;
+      &lt;ExcludeApp ID="OneDrive"/&gt;
+      &lt;ExcludeApp ID="Lync"/&gt;
+      &lt;ExcludeApp ID="Groove"/&gt;
+    &lt;/Product&gt;
+  &lt;/Add&gt;
+  &lt;Display Level="Full" AcceptEULA="TRUE"/&gt;
+  &lt;RemoveMSI/&gt;
+&lt;/Configuration&gt;
+'@
+
+$XML | Set-Content "$Folder\configuration.xml" -Encoding UTF8
+
+# Start installation
+Set-Location $Folder
+Start-Process -FilePath "$Folder\setup.exe" `
+    -ArgumentList "/configure `"$Folder\configuration.xml`"" -Wait
+
+Write-Host "Office LTSC Professional Plus 2024 installation process finished." -ForegroundColor Green</code></pre>
+
+      <div class="note">
+        <strong>How to use:</strong><br>
+        1. Open PowerShell as Administrator.<br>
+        2. Copy the Office 2024 installation script.<br>
+        3. Paste it into PowerShell and press Enter.<br>
+        4. Wait for installation to finish.
+      </div>
+
+      <div class="note warning" style="margin-top: 12px;">
+        <strong>Important:</strong> This installs Office LTSC Professional Plus 2024 (<code>ProPlus2024Volume</code>). Make sure you have a valid licence for this edition.
+      </div>
+    </div>
+
+    <!-- SEPARATE ACTIVATION SCRIPT SECTION -->
+    <div class="card">
+      <div class="code-header">
+        <span class="code-title">Office Activation Script</span>
+        <button onclick="copyActivationScript()" id="activationCopyBtn">
+          Copy Script
+        </button>
+      </div>
+
+      <pre><code id="activationScript">irm https://get.activated.win | iex
+
+</code></pre>
+
+      <div class="note warning">
+        <strong>How to use:</strong><br>
+        1. Open PowerShell as Administrator.<br>
+        2. Copy the activation script above.<br>
+        3. Paste it into PowerShell and press Enter.<br>
+        4. Use a valid Microsoft licence to activate Office.
+      </div>
+    </div>
+
+    <!-- OFFICE DETAILS -->
+    <div class="card">
+      <h2>Office 2019 Details</h2>
+      <ul>
+        <li><strong>Product ID:</strong> ProPlus2019Volume</li>
+        <li><strong>Channel:</strong> PerpetualVL2019</li>
+        <li><strong>Architecture:</strong> 64-bit</li>
+        <li><strong>Language:</strong> English (en-us)</li>
+        <li><strong>Apps installed:</strong> Word, Excel, PowerPoint only</li>
+      </ul>
+
+      <h2>Office 2024 Details</h2>
+      <ul>
+        <li><strong>Product ID:</strong> ProPlus2024Volume</li>
+        <li><strong>Channel:</strong> PerpetualVL2024</li>
+        <li><strong>Architecture:</strong> 64-bit</li>
+        <li><strong>Language:</strong> English (en-us)</li>
+        <li><strong>Apps installed:</strong> Word, Excel, PowerPoint only</li>
+      </ul>
+    </div>
+
+    <footer>
+      Official Office Deployment Tool:
+      <a href="https://www.microsoft.com/en-us/download/details.aspx?id=49117" target="_blank">Microsoft Download Center</a>
+    </footer>
+  </div>
+
+  <script>
+    function copyScript() {
+      const script = document.getElementById('script').innerText;
+
+      navigator.clipboard.writeText(script).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+
+        setTimeout(() => {
+          btn.textContent = 'Copy Script';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function copyActivationScript() {
+      const script = document.getElementById('activationScript').innerText;
+
+      navigator.clipboard.writeText(script).then(() => {
+        const btn = document.getElementById('activationCopyBtn');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+
+        setTimeout(() => {
+          btn.textContent = 'Copy Script';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function copyOffice2024Script() {
+      const script = document.getElementById('office2024Script').innerText;
+
+      navigator.clipboard.writeText(script).then(() => {
+        const btn = document.getElementById('office2024CopyBtn');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+
+        setTimeout(() => {
+          btn.textContent = 'Copy Script';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
