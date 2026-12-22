@@ -296,7 +296,7 @@ function generateReport() {
   const kcLine = kc ? (kc.startsWith("(") ? kc : `(${kc})`) : "";
 
   const lines = [
-    "Production report",
+    "*Production report*",
     dateLine, "",
     block("Crusher-1:", "c1h", "c1p"), "",
     block("Crusher-2:", "c2h", "c2p"), "",
@@ -344,8 +344,8 @@ function generateReport() {
     `   43G= ${v("bulk43").toFixed(2)} tons.`,
     `   53G= ${v("bulk53").toFixed(2)} tons.`,
     `★ Total Dispatch: ${totalDispatch.toFixed(2)} tons.`, "",
-    `Raw Mill silo: ${v("rawstock")} MT( ${sp(v("rawcapacity") > 0 ? v("rawstock") / v("rawcapacity") * 100 : 0)}%)`, "",
-    "Cement silo stock :",
+    `★ Raw Mill silo: ${v("rawstock")} MT( ${sp(v("rawcapacity") > 0 ? v("rawstock") / v("rawcapacity") * 100 : 0)}%)`, "",
+    "★ Cement silo stock :",
     siloLine("Old", "oldstock", "oldcapacity"),
     siloLine("New", "newstock", "newcapacity"),
     siloLine("53G", "stock53", "capacity53"),
