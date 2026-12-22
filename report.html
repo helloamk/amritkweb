@@ -253,6 +253,7 @@ function validate() {
     : "";
 }
 
+
 // ---------- REPORT ----------
 const num = x => String(Number(x.toFixed(2)));           // 1962.00 -> "1962", 117.60 -> "117.6"
 const rh = id => { const t = Math.round(hrs(id) * 60); return Math.floor(t / 60) + "." + String(t % 60).padStart(2, "0"); };
@@ -260,9 +261,14 @@ const tphN = (p, h) => hrs(h) > 0 ? v(p) / hrs(h) : 0;
 const nil = id => str(id) || "Nil";
 const sp = x => Math.round(x);
 
-function block(title, h, p) {
-  if (hrs(h) <= 0 && v(p) <= 0) return `${title}\nR/H: Nil\nProd: Nil`;
-  return `${title}\nR/H: ${rh(h)} hrs.\nProd: ${num(v(p))} tons (${num(tphN(p, h))} tph).`;
+const IND = "    ";
+const hrTxt = id => { const s = rh(id); return s + (s === "1.00" ? " hr." : " hrs."); };
+
+// inline=true -> "★ VRM R/H: ..."   inline=false -> title on its own line
+function block(title, h, p, inline = false) {
+  const first = inline ? `★ ${title} ` : `★ ${title}\n${IND}`;
+  if (hrs(h) <= 0 && v(p) <= 0) return `${first}R/H: Nil\n${IND}Prod: Nil`;
+  return `${first}R/H: ${hrTxt(h)}\n${IND}Prod: ${num(v(p))} tons (${tphN(p, h).toFixed(2)} tph).`;
 }
 const siloLine = (name, s_, c) => `${name}(${v(c)}t)silo: ${v(s_)} MT (${sp(v(c) > 0 ? v(s_) / v(c) * 100 : 0)}%)`;
 
@@ -286,26 +292,30 @@ function generateReport() {
   if (/^\d{4}-\d{2}-\d{2}$/.test(ad)) ad = ad.split("-").reverse().join(".");
   const dateLine = `Date: (${ad || "--"}/${str("bsdate") || "--"})`;
 
+  const kc = on("kcomment") ? str("kcomment_text") : "";
+  const kcLine = kc ? (kc.startsWith("(") ? kc : `(${kc})`) : "";
+
   const lines = [
+    "Production report",
     dateLine, "",
     block("Crusher-1:", "c1h", "c1p"), "",
     block("Crusher-2:", "c2h", "c2p"), "",
-    `Crusher production= ${num(crusherTotal)} tons.`, "",
-    block("VRM", "vrmh", "vrmp").replace("VRM\n", "VRM "), "",
+    `★ Crusher production= ${num(crusherTotal)} tons.`, "",
+    block("VRM", "vrmh", "vrmp", true), "",
     `{Target to achieve: (${num(v("vrmt"))} tph.)}`, "",
-    `VRM Stoppage: ${nil("vrmreason")}`, "",
-    block("Coal Mill", "coalh", "coalp").replace("Coal Mill\n", "Coal Mill "), "",
+    `★ VRM Stoppage: ${nil("vrmreason")}`, "",
+    block("Coal Mill", "coalh", "coalp", true), "",
     `{Target to achieve: (${num(v("coalt"))} tph)}`, "",
-    `Coal Mill Stoppage: ${nil("coalreason")}.`, "",
-    `Kiln R/H: ${rh("kilnh")} hrs.`,
-    `Prod: ${num(kilnProd)} tons. (${num(kilnTph)} tph).`,
-    `(Surge bin material= ${num(v("surge"))} ton)`,
-    `{Target Clinker Prod:${num(v("kilnt"))} tpd.}`, "",
-    `Kiln Stoppage: ${nil("kilnreason")}.`,
-    ...(on("kcomment") && str("kcomment_text") ? [`- ${str("kcomment_text")}`] : []),
-    `Coal Cons: ${num(v("coalcons"))} MT (${coalPct.toFixed(2)}%).`, "",
+    `★ Coal Mill Stoppage: ${nil("coalreason")}.`, "",
+    `★ Kiln R/H: ${hrTxt("kilnh")}`,
+    `${IND}Prod: ${num(kilnProd)} tons. (${kilnTph.toFixed(2)} tph).`,
+    `${IND}(Surge bin material= ${num(v("surge"))} ton)`,
+    `${IND}{Target Clinker Prod:${num(v("kilnt"))} tpd.}`, "",
+    `★ Kiln Stoppage: ${nil("kilnreason")}.`,
+    ...(kcLine ? [kcLine] : []), "",
+    `★ Coal Cons: ${num(v("coalcons"))} MT (${coalPct.toFixed(2)}%).`, "",
     `{Target Coal Cons: (${v("coalpcttarget").toFixed(2)} %)}`, "",
-    `SHC Cons.: ${num(v("shc"))} KCal/Kg CLK.`,
+    `★ SHC Cons.: ${num(v("shc"))} KCal/Kg CLK.`,
     `{Target SHC: ${num(v("shct"))} Kcal/Kg CLK}`, "",
     `F-CaO Average = ${v("fcao").toFixed(2)}%${str("fcaos") ? ` (${str("fcaos")})` : ""}`,
     `{Target average: F-CaO ≤${num(v("fcaot"))}}`, "",
@@ -316,26 +326,26 @@ function generateReport() {
     `{Target to achieve (${num(v("cm1b_t"))} tph)}`, "",
     block("CM-1: 53G Bulker.", "cm1c_h", "cm1c_p"), "",
     `{Target to achieve (${v("cm1c_t").toFixed(2)} tph)}`, "",
-    `CM-1 Stoppage: ${nil("cm1_reason")}`, "",
+    `★ CM-1 Stoppage: ${nil("cm1_reason")}`, "",
     block("RP+CM2: 43G Concrete.", "rpa_h", "rpa_p"), "",
     block("RP+CM2: 43G Bulker :", "rp_h", "rp_p"), "",
     `{Target to achieve (${num(v("rp_t"))})}`, "",
-    `RP+CM2 Stoppage: ${nil("rp_reason")}`, "",
-    ...(on("rpo") ? [block("RP (Finish mode: 43G concrete):", "rpo_h", "rpo_p"), "", `RP Stoppage: ${nil("rpo_reason")}`, ""] : []),
-    ...(on("cm2o") ? [block("CM2 (Without RP):", "cm2o_h", "cm2o_p"), "", `CM2 Stoppage: ${nil("cm2o_reason")}`, ""] : []),
-    `Total Cement Production: ${num(cementTotal)} tons.`, "",
+    `★ RP+CM2 Stoppage: ${nil("rp_reason")}`, "",
+    ...(on("rpo") ? [block("RP (Finish mode: 43G concrete):", "rpo_h", "rpo_p"), "", `★ RP Stoppage: ${nil("rpo_reason")}`, ""] : []),
+    ...(on("cm2o") ? [block("CM2 (Without RP):", "cm2o_h", "cm2o_p"), "", `★ CM2 Stoppage: ${nil("cm2o_reason")}`, ""] : []),
+    `★ Total Cement Production: ${num(cementTotal)} tons.`, "",
     `{Target of Total Prod: ${num(v("cementtarget"))} TPD.}`, "",
-    `Packer 1 R/H: ${rh("packer1")} hrs.`,
-    `Packer 2 R/H: ${rh("packer2")} hrs.`, "",
-    `Dispatch: 43 G= ${bags43} Bags.`,
-    `            53 G= ${v("bag53")} Bags`,
-    `            = ${bagMT.toFixed(2)} Tons.`,
-    "Bulk Loading",
+    `★ Packer 1 R/H: ${hrTxt("packer1")}`,
+    `★ Packer 2 R/H: ${hrTxt("packer2")}`, "",
+    `★ Dispatch: 43 G= ${bags43} Bags.`,
+    `                     53 G= ${v("bag53")} Bags`,
+    `                             =  ${bagMT.toFixed(2)} Tons.`,
+    "★ Bulk Loading",
     `   43G= ${v("bulk43").toFixed(2)} tons.`,
     `   53G= ${v("bulk53").toFixed(2)} tons.`,
-    `Total Dispatch: ${totalDispatch.toFixed(2)} tons.`, "",
-    `*Raw Mill silo*: ${v("rawstock")} MT( ${sp(v("rawcapacity") > 0 ? v("rawstock") / v("rawcapacity") * 100 : 0)}%)`, "",
-    "*Cement silo stock* :",
+    `★ Total Dispatch: ${totalDispatch.toFixed(2)} tons.`, "",
+    `Raw Mill silo: ${v("rawstock")} MT( ${sp(v("rawcapacity") > 0 ? v("rawstock") / v("rawcapacity") * 100 : 0)}%)`, "",
+    "Cement silo stock :",
     siloLine("Old", "oldstock", "oldcapacity"),
     siloLine("New", "newstock", "newcapacity"),
     siloLine("53G", "stock53", "capacity53"),
